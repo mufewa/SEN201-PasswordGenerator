@@ -31,7 +31,7 @@ internal sealed class GeneratePanel : UserControl, IThemeable
     private readonly Label _strengthName = LabelAt("Very Strong", 480, 70, 140, 33, 20, true);
     private readonly Panel _callout = new() { Bounds = new Rectangle(18, 118, 590, 75) };
     private readonly Label _calloutTitle = LabelAt("Very Strong Password", 70, 10, 490, 30, 21, true);
-    private readonly Label _strengthMessage = LabelAt("This password is highly secure and resistant...", 70, 38, 490, 28, 19);
+    private readonly Label _strengthMessage = LabelAt("This password is highly secure and resistant...", 70, 38, 490, 40, 19);
     private readonly ActionButton _generate = new() { Text = "Generate Password", IconKind = IconKind.Refresh, IsPrimary = true, Font = new Font("Segoe UI", 22, GraphicsUnit.Pixel) };
     private readonly ActionButton _clear = new() { Text = "Clear", Font = new Font("Segoe UI", 22, GraphicsUnit.Pixel) };
     private string _password = string.Empty;
@@ -68,6 +68,7 @@ internal sealed class GeneratePanel : UserControl, IThemeable
         _copy.Click += (_, _) => CopyPassword();
         _calloutTitle.BackColor = Color.Transparent;
         _strengthMessage.BackColor = Color.Transparent;
+        _strengthMessage.AutoSize = false;
         LayoutCards();
         ApplyTheme(_palette);
         _length.Value = 64;
@@ -216,7 +217,7 @@ internal sealed class GeneratePanel : UserControl, IThemeable
         _callout.Visible = _password.Length > 0;
         _calloutTitle.Text = _strengthName.Text + " Password";
         _calloutTitle.ForeColor = _palette.Text;
-        _strengthMessage.Text = _password.Length == 0 ? "" : strength == PasswordStrength.VeryStrong ? "This password is highly secure and resistant..." : PasswordStrengthEvaluator.Description(strength);
+        _strengthMessage.Text = _password.Length == 0 ? "" : PasswordStrengthEvaluator.Description(strength);
         _callout.Invalidate();
     }
 

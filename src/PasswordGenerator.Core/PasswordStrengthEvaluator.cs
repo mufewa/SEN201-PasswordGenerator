@@ -7,6 +7,11 @@ public static class PasswordStrengthEvaluator
     {
         if (string.IsNullOrEmpty(password)) return 0;
 
+        if (password.Length < 8)
+        {
+            return Math.Clamp((int)(password.Length * 2), 0, 24);
+        }
+
         var poolSize = 0;
         if (password.Any(CharacterSets.Uppercase.Contains)) poolSize += 26;
         if (password.Any(CharacterSets.Lowercase.Contains)) poolSize += 26;
