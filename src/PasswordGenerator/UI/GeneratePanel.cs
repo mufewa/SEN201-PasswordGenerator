@@ -181,13 +181,14 @@ public sealed class GeneratePanel : UserControl, IThemeable
     private void DrawCallout(object? sender, PaintEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        Color fill = _palette.StrengthFill(PasswordStrength.VeryStrong);
-        Color border = _palette.StrengthBorder(PasswordStrength.VeryStrong);
+        PasswordStrength strength = PasswordStrengthEvaluator.Evaluate(_password);
+        Color fill = _palette.StrengthFill(strength);
+        Color border = _palette.StrengthBorder(strength);
         using var brush = new SolidBrush(fill);
         using var pen = new Pen(border);
         e.Graphics.FillRoundedRectangle(brush, new RectangleF(0, 0, _callout.Width - 1, _callout.Height - 1), 11);
         e.Graphics.DrawRoundedRectangle(pen, new RectangleF(0.5f, 0.5f, _callout.Width - 2, _callout.Height - 2), 11);
-        using var circle = new SolidBrush(_palette.StrengthColor(PasswordStrength.VeryStrong));
+        using var circle = new SolidBrush(_palette.StrengthColor(strength));
         e.Graphics.FillEllipse(circle, 18, 21, 34, 34);
         Icons.Draw(e.Graphics, IconKind.Check, new Rectangle(26, 29, 18, 18), Color.White);
     }
@@ -281,6 +282,4 @@ public sealed class GeneratePanel : UserControl, IThemeable
         Bounds = new Rectangle(x, y, 390, 38)
     };
 }
-
-
 

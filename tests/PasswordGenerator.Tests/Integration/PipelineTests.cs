@@ -21,25 +21,25 @@ public class PipelineTests
     {
         var directory = Path.Combine(Path.GetTempPath(), "SEN201-tests", Guid.NewGuid().ToString("N"));
         _directories.Add(directory);
-            var store = new PreferencesStore(Path.Combine(directory, "preferences.json"));
-            Assert.That(store.Save(new UserPreferences { Length = 24, IncludeNumbers = false }), Is.True);
-            var saved = store.Load();
-            var options = new PasswordOptions
-            {
-                Length = saved.Length, IncludeUppercase = saved.IncludeUppercase,
-                IncludeLowercase = saved.IncludeLowercase, IncludeNumbers = saved.IncludeNumbers,
-                IncludeSpecialChars = saved.IncludeSpecialChars
-            };
-            var password = new PasswordGeneratorService().GeneratePassword(options);
-            Assert.Multiple(() =>
-            {
-                Assert.That(password, Has.Length.EqualTo(24));
-                Assert.That(password.Any(CharacterSets.Digits.Contains), Is.False);
-                Assert.That(password.Any(CharacterSets.Uppercase.Contains), Is.True);
-                Assert.That(password.Any(CharacterSets.Lowercase.Contains), Is.True);
-                Assert.That(password.Any(CharacterSets.Special.Contains), Is.True);
-                Assert.That(PasswordStrengthEvaluator.GetScore(password), Is.GreaterThan(0));
-            });
+        var store = new PreferencesStore(Path.Combine(directory, "preferences.json"));
+        Assert.That(store.Save(new UserPreferences { Length = 24, IncludeNumbers = false }), Is.True);
+        var saved = store.Load();
+        var options = new PasswordOptions
+        {
+            Length = saved.Length, IncludeUppercase = saved.IncludeUppercase,
+            IncludeLowercase = saved.IncludeLowercase, IncludeNumbers = saved.IncludeNumbers,
+            IncludeSpecialChars = saved.IncludeSpecialChars
+        };
+        var password = new PasswordGeneratorService().GeneratePassword(options);
+        Assert.Multiple(() =>
+        {
+            Assert.That(password, Has.Length.EqualTo(24));
+            Assert.That(password.Any(CharacterSets.Digits.Contains), Is.False);
+            Assert.That(password.Any(CharacterSets.Uppercase.Contains), Is.True);
+            Assert.That(password.Any(CharacterSets.Lowercase.Contains), Is.True);
+            Assert.That(password.Any(CharacterSets.Special.Contains), Is.True);
+            Assert.That(PasswordStrengthEvaluator.GetScore(password), Is.GreaterThan(0));
+        });
     }
 
     [Test]
