@@ -29,7 +29,7 @@ The solution built successfully with 0 warnings and 0 errors. NUnit discovered a
 
 ## Important corrected expectations
 
-- `CompletePasswordScore` expects 79 for `Aa1!Aa1!Aa1!Aa1!`, matching the current entropy evaluator.
+- `CompletePasswordScore` expects 100 for `Aa1!Aa1!Aa1!Aa1!`, matching the current entropy evaluator.
 - `EveryLengthEightThroughSixtyFourProducesAValidScoreAndClassification` validates the 0-to-100 score range and correct classification thresholds.
 - No evaluator logic was changed to make these tests pass.
 
