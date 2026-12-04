@@ -1,9 +1,10 @@
+#pragma warning disable WFO1000, WFO2000
 using System.Drawing.Drawing2D;
 using PasswordGenerator.Core;
 
 namespace PasswordGenerator.UI;
 
-internal sealed class GeneratePanel : UserControl, IThemeable
+public sealed class GeneratePanel : UserControl, IThemeable
 {
     private readonly IPasswordGenerator _generator = new PasswordGeneratorService();
     private readonly CardPanel _optionsCard = new() { HeaderIcon = IconKind.Sliders };
@@ -13,8 +14,8 @@ internal sealed class GeneratePanel : UserControl, IThemeable
     private readonly Label _subtitle = LabelAt("Create a random and strong password based on your preferred length and character types.", 106, 86, 1000, 32, 20);
     private readonly Label _optionsTitle = LabelAt("Password Options", 70, 10, 340, 36, 23, true);
     private readonly Label _lengthLabel = LabelAt("Password Length:", 20, 76, 160, 40, 18);
-    private readonly NumericUpDown _length = new() { Minimum = 4, Maximum = 64, Value = 64, Bounds = new Rectangle(180, 76, 108, 40), Font = new Font("Segoe UI", 23, GraphicsUnit.Pixel), BorderStyle = BorderStyle.FixedSingle };
-    private readonly SliderControl _slider = new() { Bounds = new Rectangle(20, 128, 386, 28), Value = 64 };
+    private readonly NumericUpDown _length = new() { Minimum = 4, Maximum = 64, Value = 16, Bounds = new Rectangle(180, 76, 108, 40), Font = new Font("Segoe UI", 23, GraphicsUnit.Pixel), BorderStyle = BorderStyle.FixedSingle };
+    private readonly SliderControl _slider = new() { Bounds = new Rectangle(20, 128, 386, 28), Value = 16 };
     private readonly Label _minLabel = LabelAt("4", 20, 160, 40, 30, 20);
     private readonly Label _maxLabel = LabelAt("64", 360, 160, 44, 30, 20);
     private readonly ModernCheckBox _uppercase = CheckAt("Include Uppercase Letters (A - Z)", 20, 204);
@@ -38,6 +39,35 @@ internal sealed class GeneratePanel : UserControl, IThemeable
     private bool _revealed = true;
     private ThemePalette _palette = ThemePalette.Get(AppTheme.Light);
 
+    public event EventHandler? OptionsChanged;
+    public bool MaskByDefault { get; set; } = true;
+    public string CurrentPassword => _password;
+    public string DisplayedPassword => _output.Text.Replace(Environment.NewLine, string.Empty);
+    public bool ShowEnabled => _reveal.Enabled;
+    public bool CopyEnabled => _copy.Enabled;
+    public bool ClearEnabled => _clear.Enabled;
+    public int LengthValue => (int)_length.Value;
+    public int SliderValue => _slider.Value;
+    public PasswordOptions Options
+    {
+        get => new() { Length = (int)_length.Value, IncludeUppercase = _uppercase.Checked, IncludeLowercase = _lowercase.Checked, IncludeNumbers = _numbers.Checked, IncludeSpecialChars = _special.Checked };
+        set
+        {
+            _updatingOptions = true;
+            try
+            {
+                _length.Value = Math.Clamp(value.Length, 4, 64);
+                _slider.Value = (int)_length.Value;
+                _uppercase.Checked = value.IncludeUppercase;
+                _lowercase.Checked = value.IncludeLowercase;
+                _numbers.Checked = value.IncludeNumbers;
+                _special.Checked = value.IncludeSpecialChars;
+            }
+            finally { _updatingOptions = false; }
+        }
+    }
+    private bool _updatingOptions;
+    public void Reveal() { if (_password.Length > 0) { _revealed = !_revealed; UpdateOutput(); } }
     public GeneratePanel()
     {
         AutoScroll = true;
@@ -64,16 +94,18 @@ internal sealed class GeneratePanel : UserControl, IThemeable
         _slider.ValueChanged += (_, _) => _length.Value = _slider.Value;
         _generate.Click += (_, _) => Generate();
         _clear.Click += (_, _) => ClearPassword();
-        _reveal.Click += (_, _) => { _revealed = !_revealed; UpdateOutput(); };
+        _reveal.Click += (_, _) => Reveal();
+        _length.ValueChanged += (_, _) => RaiseOptionsChanged();
+        foreach (var box in new[] { _uppercase, _lowercase, _numbers, _special }) box.CheckedChanged += (_, _) => RaiseOptionsChanged();
         _copy.Click += (_, _) => CopyPassword();
         _calloutTitle.BackColor = Color.Transparent;
         _strengthMessage.BackColor = Color.Transparent;
         _strengthMessage.AutoSize = false;
         LayoutCards();
         ApplyTheme(_palette);
-        _length.Value = 64;
-        _slider.Value = 64;
-        Generate();
+        _length.Value = 16;
+        _slider.Value = 16;
+        ClearPassword();
     }
 
     private void LayoutCards()
@@ -149,18 +181,21 @@ internal sealed class GeneratePanel : UserControl, IThemeable
     private void DrawCallout(object? sender, PaintEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        Color fill = _palette.StrengthFill(PasswordStrength.VeryStrong);
-        Color border = _palette.StrengthBorder(PasswordStrength.VeryStrong);
+        PasswordStrength strength = PasswordStrengthEvaluator.Evaluate(_password);
+        Color fill = _palette.StrengthFill(strength);
+        Color border = _palette.StrengthBorder(strength);
         using var brush = new SolidBrush(fill);
         using var pen = new Pen(border);
         e.Graphics.FillRoundedRectangle(brush, new RectangleF(0, 0, _callout.Width - 1, _callout.Height - 1), 11);
         e.Graphics.DrawRoundedRectangle(pen, new RectangleF(0.5f, 0.5f, _callout.Width - 2, _callout.Height - 2), 11);
-        using var circle = new SolidBrush(_palette.StrengthColor(PasswordStrength.VeryStrong));
+        using var circle = new SolidBrush(_palette.StrengthColor(strength));
         e.Graphics.FillEllipse(circle, 18, 21, 34, 34);
         Icons.Draw(e.Graphics, IconKind.Check, new Rectangle(26, 29, 18, 18), Color.White);
     }
 
-    private void Generate()
+    private void RaiseOptionsChanged() { if (!_updatingOptions) OptionsChanged?.Invoke(this, EventArgs.Empty); }
+
+    public void Generate()
     {
         PasswordOptions options = new()
         {
@@ -176,7 +211,7 @@ internal sealed class GeneratePanel : UserControl, IThemeable
             return;
         }
         _password = _generator.GeneratePassword(options);
-        _revealed = true;
+        _revealed = !MaskByDefault;
         _reveal.Enabled = true;
         _copy.Enabled = true;
         _clear.Enabled = true;
@@ -184,7 +219,7 @@ internal sealed class GeneratePanel : UserControl, IThemeable
         UpdateStrength();
     }
 
-    private void ClearPassword()
+    public void ClearPassword()
     {
         _password = string.Empty;
         _revealed = false;
@@ -197,7 +232,7 @@ internal sealed class GeneratePanel : UserControl, IThemeable
 
     private void UpdateOutput()
     {
-        string displayed = _revealed ? _password : new string('*', _password.Length);
+        string displayed = _revealed ? _password : new string('\u2022', _password.Length);
         int firstLineLength = Math.Min(displayed.Length, Math.Max(1, _output.Width / 10));
         _output.Text = displayed.Length > firstLineLength
             ? displayed[..firstLineLength] + Environment.NewLine + displayed[firstLineLength..]
@@ -247,3 +282,4 @@ internal sealed class GeneratePanel : UserControl, IThemeable
         Bounds = new Rectangle(x, y, 390, 38)
     };
 }
+
