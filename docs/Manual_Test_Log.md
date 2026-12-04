@@ -1,6 +1,6 @@
 # Manual Test Log
 
-Complete the Actual Result and Status columns only after performing each test on the integrated application.
+TC030-TC035 below record actual results supplied by the project owner on 04 December 2026. Earlier blank cases remain unverified in this log.
 
 | Test ID | Area | Steps | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -33,3 +33,14 @@ Complete the Actual Result and Status columns only after performing each test on
 | TC027 | Keyboard | Navigate the Generate screen using Tab and activate controls with the keyboard. | Focus order is logical and controls are operable. |  |  |
 | TC028 | Performance | Generate five 64-character passwords with all categories. | Each password appears without noticeable delay or a crash. |  |  |
 
+
+## Owner-reported final verification
+
+| Test ID | Actual Result | Status | Date |
+| --- | --- | --- | --- |
+| TC030 | Clicked Copy after generating. Pasted into Notepad; actual password appeared not bullets. | Pass | 04 December 2026 |
+| TC031 | Switched Dark then Light in Settings; all controls legible in both themes. | Pass | 04 December 2026 |
+| TC032 | Changed theme and length, clicked Reset, confirmed; defaults restored. | Pass | 04 December 2026 |
+| TC033 | Generated at length 64 five times; each completed immediately. | Pass | 04 December 2026 |
+| TC034 | Set Dark theme and length 32, closed, reopened; settings restored on launch. | Pass | 04 December 2026 |
+| TC035 | Tabbed through Generate page controls; focus moved in logical order. | Pass | 04 December 2026 |
