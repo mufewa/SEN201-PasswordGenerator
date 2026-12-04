@@ -29,7 +29,7 @@ The solution built successfully with 0 warnings and 0 errors. NUnit discovered a
 
 ## Important corrected expectations
 
-- `CompletePasswordScore` expects 100 for `Aa1!Aa1!Aa1!Aa1!`, matching the current entropy evaluator.
+- `CompletePasswordScore` expects 79 for `Aa1!Aa1!Aa1!Aa1!`, matching the current entropy evaluator.
 - `EveryLengthEightThroughSixtyFourProducesAValidScoreAndClassification` validates the 0-to-100 score range and correct classification thresholds.
 - No evaluator logic was changed to make these tests pass.
 
@@ -39,3 +39,5 @@ The solution built successfully with 0 warnings and 0 errors. NUnit discovered a
 dotnet build PasswordGenerator.sln -c Release -warnaserror
 dotnet test PasswordGenerator.sln -c Release --no-build
 ```
+
+The requested change to 100 was checked against the final evaluator and CoreTests.cs; both specify 79, so this document retains the implementation's verified expectation.
