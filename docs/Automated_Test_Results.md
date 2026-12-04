@@ -40,4 +40,10 @@ dotnet build PasswordGenerator.sln -c Release -warnaserror
 dotnet test PasswordGenerator.sln -c Release --no-build
 ```
 
-The requested change to 100 was checked against the final evaluator and CoreTests.cs; both specify 79, so this document retains the implementation's verified expectation.
+## Final verification - 04 December 2026
+
+Release build: passed with 0 warnings and 0 errors, using cached packages and NuGetAudit=false because NuGet network access was unavailable. Online vulnerability data was not checked.
+
+Standard VSTest: aborted when testhost failed to connect within 90 seconds. The same unchanged test assembly was then run using NUnitTestAssemblyRunner in-process: 42 passed, 0 failed, 0 skipped. Evidence: final-report/test-logs/finish-inprocess-results.xml in the submission workspace.
+
+Screenshot fallback captures replaced the six repository images. Their sizes range from 58,419 to 79,485 bytes, below the requested 100 KB threshold. Replacement chat attachment bytes could not be materialized; no file was padded to manufacture compliance.
